@@ -1,0 +1,9 @@
+services:
+  slurmctld:
+    image: slurm-project:latest
+    volumes:
+      - ${LISA_DIR:?set LISA_DIR}:/project
+  cpu-worker:
+    image: slurm-project:latest
+    volumes:
+      - ${LISA_DIR:?set LISA_DIR}:/project
