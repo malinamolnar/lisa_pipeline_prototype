@@ -17,7 +17,7 @@ def test_chunks_are_contiguous_and_cover_band():
 
 
 def test_chunks_have_equal_width():
-    bounds = [chunk_bounds(0.0, 1.0, 8, i) for i in range(8)]  
+    bounds = [chunk_bounds(0.0, 1.0, 8, i) for i in range(8)]
     widths = [high - low for low, high in bounds]
     assert widths == pytest.approx([0.125] * 8)
 
@@ -25,12 +25,12 @@ def test_chunks_have_equal_width():
 @pytest.mark.parametrize(
     "args",
     [
-	(2.0, 1.0, 4, 0), 
-	(1.0, 1.0, 4, 0), 
-	(0.0, 1.0, 0, 0), 
-	(0.0, 1.0, 4, 4), 
-	(0.0, 1.0, 4, -1)
-],
+        (2.0, 1.0, 4, 0),
+        (1.0, 1.0, 4, 0),
+        (0.0, 1.0, 0, 0),
+        (0.0, 1.0, 4, 4),
+        (0.0, 1.0, 4, -1),
+    ],
 )
 def test_invalid_arguments_raise(args):
     with pytest.raises(ValueError):
