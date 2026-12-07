@@ -7,7 +7,7 @@ version = "0.1.0"
 description = "Parallel search pipeline prototype for LISA Data Challenge (Sangria) data"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "matplotlib"]
+dependencies = ["numpy", "scipy", "matplotlib", "h5py"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff"]
