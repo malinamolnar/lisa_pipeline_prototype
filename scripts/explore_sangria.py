@@ -22,7 +22,7 @@ def save(fig, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
-    parser.add_argument("--group", default="obs/tdi")
+    parser.add_argument("--group", default=None, help="HDF5 node (default: auto)")
     parser.add_argument("--out", type=Path, default=Path("docs/figures"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
