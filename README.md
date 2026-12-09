@@ -1,6 +1,6 @@
 # lisa_pipeline_prototype
 
-![CI](https://github.com/YOUR_USERNAME/lisa_pipeline_prototype/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/malinamolnar/lisa_pipeline_prototype/actions/workflows/ci.yml/badge.svg)
 
 A prototype of a parallel data-analysis pipeline for LISA Data Challenge
 ("Sangria") style data: a frequency-chunked search for nearly monochromatic
