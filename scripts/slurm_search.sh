@@ -1,11 +1,8 @@
 #!/bin/bash
 # Slurm job array: one array task searches one frequency chunk.
-#
-# The number of chunks equals the number of array tasks (SLURM_ARRAY_TASK_COUNT),
-# so change --array to change the chunking. "%4" limits how many run at once.
-# Paths assume the repo is mounted at /project (see cluster/).
-#
-#   sbatch scripts/slurm_search.sh
+# The number of chunks equals the number of array tasks (SLURM_ARRAY_TASK_COUNT).
+# Override the work directory and the search options through the environment:
+#   WORK=/project/work_real SEARCH_ARGS="--threshold 25" sbatch scripts/slurm_search.sh
 #
 #SBATCH --job-name=lisa-search
 #SBATCH --partition=cpu
@@ -15,4 +12,6 @@
 #SBATCH --output=/project/logs/%x_%A_%a.out
 
 export PYTHONPATH=/project/src
-python3 -m lisa_pipeline.cli search-chunk --work /project/work --refine
+WORK="${WORK:-/project/work}"
+SEARCH_ARGS="${SEARCH_ARGS:---refine}"
+python3 -m lisa_pipeline.cli search-chunk --work "$WORK" $SEARCH_ARGS
