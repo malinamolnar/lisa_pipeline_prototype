@@ -1,0 +1,16 @@
+# Parameters for workflow/Snakefile
+input: data/synthetic.npz          # or data/LDC2_sangria_training_v2.h5
+truth: data/synthetic_truth.csv    # CSV with at least a "frequency" column
+work: work
+results: results
+
+f_low: 0.001
+f_high: 0.01
+block: 1024
+n_chunks: 16
+threshold: 25.0
+refine: true
+
+simulate:
+  n_samples: 524288
+  n_sources: 60

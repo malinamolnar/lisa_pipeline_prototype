@@ -1,12 +1,21 @@
-"""Load LISA Data Challenge (Sangria) HDF5 files."""
+"""Load LISA Data Challenge (Sangria) HDF5 files.
 
-import h5py
+h5py is imported lazily so the rest of the package works without it.
+"""
+
 import numpy as np
 
 FIELDS = ("t", "X", "Y", "Z")
 
 
+def _h5py():
+    import h5py
+
+    return h5py
+
+
 def _has_fields(obj):
+    h5py = _h5py()
     if isinstance(obj, h5py.Dataset):
         names = obj.dtype.names
         return names is not None and set(FIELDS) <= set(names)
@@ -21,7 +30,7 @@ def find_tdi_groups(path):
         if _has_fields(obj):
             found.append(name)
 
-    with h5py.File(path, "r") as f:
+    with _h5py().File(path, "r") as f:
         f.visititems(visit)
     return found
 
@@ -33,6 +42,7 @@ def load_tdi(path, group=None):
     with "obs". The node may be a compound dataset with fields t, X, Y, Z or
     a group holding separate datasets with those names.
     """
+    h5py = _h5py()
     if group is None:
         candidates = find_tdi_groups(path)
         if not candidates:

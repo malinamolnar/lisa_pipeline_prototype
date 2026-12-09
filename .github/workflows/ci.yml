@@ -26,3 +26,7 @@ jobs:
         run: ruff format --check .
       - name: Test
         run: pytest --cov=lisa_pipeline --cov-report=term-missing
+      - name: Smoke test of the command-line pipeline
+        run: >
+          lisa-pipeline demo --out demo_run --n-samples 65536
+          --n-sources 10 --block 256 --workers 2

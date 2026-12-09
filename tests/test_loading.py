@@ -1,8 +1,10 @@
-import h5py
 import numpy as np
 import pytest
 
-from lisa_pipeline.loading import find_tdi_groups, load_tdi, to_aet
+h5py = pytest.importorskip("h5py")
+
+from lisa_pipeline.dataio import load_series  # noqa: E402
+from lisa_pipeline.loading import find_tdi_groups, load_tdi, to_aet  # noqa: E402
 
 DTYPE = [("t", "f8"), ("X", "f8"), ("Y", "f8"), ("Z", "f8")]
 
@@ -73,3 +75,14 @@ def test_aet_of_equal_channels():
     assert np.allclose(a, 0)
     assert np.allclose(e, 0)
     assert np.allclose(t, 2.0 * np.sqrt(3))
+
+
+def test_load_series_from_h5_channels(tmp_path):
+    arrays = _arrays()
+    path = tmp_path / "series.h5"
+    with h5py.File(path, "w") as f:
+        f.create_dataset("obs/tdi", data=_compound(arrays))
+    t, x = load_series(path, "X")
+    np.testing.assert_allclose(x, arrays[1])
+    _, a = load_series(path, "A")
+    np.testing.assert_allclose(a, (arrays[3] - arrays[1]) / np.sqrt(2))

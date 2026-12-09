@@ -1,0 +1,94 @@
+# Snakemake workflow: simulate -> preprocess -> search chunks -> merge -> evaluate
+#
+# Local:   snakemake -s workflow/Snakefile --cores 4
+# Cluster: snakemake -s workflow/Snakefile --executor slurm --jobs 8
+#          (needs the snakemake-executor-plugin-slurm package)
+#
+# Parameters live in config/config.yaml. To use real Sangria data, set
+# `input` to the .h5 file and skip the simulate rule by providing `truth`.
+
+configfile: "config/config.yaml"
+
+N = config["n_chunks"]
+WORK = config["work"]
+OUT = config["results"]
+CLI = "python -m lisa_pipeline.cli"
+REFINE = "--refine" if config["refine"] else ""
+
+
+rule all:
+    input:
+        f"{OUT}/metrics.json",
+
+
+rule simulate:
+    output:
+        data=config["input"],
+        truth=config["truth"],
+    params:
+        n_samples=config["simulate"]["n_samples"],
+        n_sources=config["simulate"]["n_sources"],
+    shell:
+        f"{CLI} simulate --out {{output.data}} --truth {{output.truth}} "
+        "--n-samples {params.n_samples} --n-sources {params.n_sources}"
+
+
+rule preprocess:
+    input:
+        config["input"],
+    output:
+        f"{WORK}/power.npy",
+        f"{WORK}/series.npy",
+        f"{WORK}/meta.json",
+    params:
+        work=WORK,
+        f_low=config["f_low"],
+        f_high=config["f_high"],
+        block=config["block"],
+    shell:
+        f"{CLI} preprocess --input {{input}} --work {{params.work}} "
+        "--f-low {params.f_low} --f-high {params.f_high} --block {params.block}"
+
+
+rule search_chunk:
+    input:
+        f"{WORK}/power.npy",
+        f"{WORK}/meta.json",
+    output:
+        f"{WORK}/results/chunk_{{chunk}}.json",
+    wildcard_constraints:
+        chunk=r"\d+",
+    params:
+        work=WORK,
+        n_chunks=N,
+        threshold=config["threshold"],
+    shell:
+        f"{CLI} search-chunk --work {{params.work}} --chunk {{wildcards.chunk}} "
+        f"--n-chunks {{params.n_chunks}} --threshold {{params.threshold}} {REFINE}"
+
+
+rule merge:
+    input:
+        expand(f"{WORK}/results/chunk_{{chunk:04d}}.json", chunk=range(N)),
+    output:
+        csv=f"{OUT}/candidates.csv",
+        provenance=f"{OUT}/provenance.json",
+    params:
+        work=WORK,
+    shell:
+        f"{CLI} merge --work {{params.work}} --out {{output.csv}} "
+        "--provenance {output.provenance}"
+
+
+rule evaluate:
+    input:
+        candidates=f"{OUT}/candidates.csv",
+        truth=config["truth"],
+    output:
+        f"{OUT}/metrics.json",
+    params:
+        work=WORK,
+        out=OUT,
+    shell:
+        f"{CLI} evaluate --work {{params.work}} --candidates {{input.candidates}} "
+        "--truth {input.truth} --out {params.out}"

@@ -25,11 +25,11 @@ def test_chunks_have_equal_width():
 @pytest.mark.parametrize(
     "args",
     [
-        (2.0, 1.0, 4, 0),
-        (1.0, 1.0, 4, 0),
-        (0.0, 1.0, 0, 0),
-        (0.0, 1.0, 4, 4),
-        (0.0, 1.0, 4, -1),
+        (2.0, 1.0, 4, 0),  # f_high < f_low
+        (1.0, 1.0, 4, 0),  # empty band
+        (0.0, 1.0, 0, 0),  # no chunks
+        (0.0, 1.0, 4, 4),  # chunk index too large
+        (0.0, 1.0, 4, -1),  # negative chunk index
     ],
 )
 def test_invalid_arguments_raise(args):
